@@ -1,0 +1,78 @@
+# The release APK of FIT Transport Crew (docs/DRIVER_APP_DESIGN.md decision 11),
+# on a version tag (v1.0.0, the same as pubspec.yaml's version) or by hand:
+# the tests, then a signed APK, shrunk and obfuscated, attached to a GitHub
+# release; the Dart debug symbols kept as an artifact (to read a crash's stack).
+#
+# The repository's secrets (Settings -> Secrets and variables -> Actions):
+#   ANDROID_KEYSTORE_BASE64    the release key (.jks) in base64
+#                              (PowerShell: [Convert]::ToBase64String([IO.File]::ReadAllBytes('E:\Android\keys\fit_transport_crew_release.jks')))
+#   ANDROID_KEYSTORE_PASSWORD  its password (android/key.properties, storePassword)
+#   ANDROID_KEY_ALIAS          crew
+# Publishing to the phones (the in-app update) stays a separate, deliberate
+# step: tool/publish_release.ps1.
+name: Android release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.5'
+          channel: stable
+          cache: true
+
+      - name: The release key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$PW" ]; then
+            echo "::error::The release key secrets are not set (see the top of this file)."; exit 1
+          fi
+          echo "$KS" | base64 -d > android/app/release.jks
+          printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$PW" "${ALIAS:-crew}" "$PW" > android/key.properties
+
+      - name: The tag is the app's version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          v=$(grep -E '^version:' pubspec.yaml | sed -E 's/version: *([^+]+).*/\1/')
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "::error::Tag $GITHUB_REF_NAME but pubspec.yaml says $v."; exit 1; }
+
+      - run: flutter pub get
+      - run: flutter test
+      - run: flutter build apk --release --obfuscate --split-debug-info=build/symbols
+
+      - name: Name the APK
+        run: |
+          v=$(grep -E '^version:' pubspec.yaml | sed -E 's/version: *([^+]+).*/\1/')
+          mv build/app/outputs/flutter-apk/app-release.apk "fit-transport-crew-$v.apk"
+          rm -f android/app/release.jks android/key.properties
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-and-symbols
+          path: |
+            fit-transport-crew-*.apk
+            build/symbols
+
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: fit-transport-crew-*.apk
