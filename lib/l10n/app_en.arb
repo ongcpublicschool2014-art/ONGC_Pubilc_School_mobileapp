@@ -545,5 +545,7 @@
   "@updateDownloading": {"placeholders": {"percent": {"type": "int"}}},
   "updateLater": "Later",
   "updateNow": "Update now",
-  "updateFailed": "The update could not be installed."
+  "updateFailed": "The update could not be installed.",
+  "stTakenBack": "Taken back by the office",
+  "noticeLeaveTakenBack": "Leave taken back by the office"
 }

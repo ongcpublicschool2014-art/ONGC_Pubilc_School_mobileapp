@@ -1602,4 +1602,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get updateFailed => 'புதுப்பிப்பை நிறுவ முடியவில்லை.';
+
+  @override
+  String get stTakenBack => 'அலுவலகம் திரும்பப் பெற்றது';
+
+  @override
+  String get noticeLeaveTakenBack => 'அலுவலகம் விடுப்பைத் திரும்பப் பெற்றது';
 }

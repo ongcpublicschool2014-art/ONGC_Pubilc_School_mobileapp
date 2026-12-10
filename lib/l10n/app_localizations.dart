@@ -2797,6 +2797,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The update could not be installed.'**
   String get updateFailed;
+
+  /// No description provided for @stTakenBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back by the office'**
+  String get stTakenBack;
+
+  /// No description provided for @noticeLeaveTakenBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave taken back by the office'**
+  String get noticeLeaveTakenBack;
 }
 
 class _AppLocalizationsDelegate

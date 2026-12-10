@@ -1588,4 +1588,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateFailed => 'The update could not be installed.';
+
+  @override
+  String get stTakenBack => 'Taken back by the office';
+
+  @override
+  String get noticeLeaveTakenBack => 'Leave taken back by the office';
 }

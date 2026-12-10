@@ -1,5 +1,7 @@
 import 'package:fit_transport_crew/core/services/key_store.dart';
 import 'package:fit_transport_crew/data/local/app_database.dart';
+import 'package:fit_transport_crew/data/models/records.dart';
+import 'package:fit_transport_crew/presentation/widgets/labels.dart';
 import 'package:fit_transport_crew/data/repositories/decision_watcher.dart';
 import 'package:fit_transport_crew/l10n/app_localizations.dart';
 import 'package:fit_transport_crew/presentation/providers/auth_controller.dart';
@@ -73,6 +75,20 @@ void main() {
     expect(await w.records(decided()), isEmpty);
     expect(await w.records(decided(), expenses: expense('REIMBURSED')), hasLength(1));
     expect(shown.last.$1, 'Expense paid back');
+  });
+
+  test('an approved leave the office takes back is news, and the leave says so', () async {
+    final w = watcher();
+    expect(await w.records(sampleRequests()), isEmpty);
+    final r = sampleRequests();
+    final back = {...(r['leaves'] as List).first as Map<String, dynamic>, 'status': 'CANCELLED', 'decided_at': '2026-12-01T09:00:00Z',
+                  'decision_remarks': 'Needed on the trips'};
+    r['leaves'] = [back];
+    final news = await w.records(r);
+    expect(news.map((n) => (n.title, n.body)), [('Leave taken back by the office', '20-11-2026 – 21-11-2026\nOffice: Needed on the trips')]);
+    expect(LeaveEntry.fromJson(back).takenBack, isTrue);
+    expect(lookupAppLocalizations(const Locale('en')).leaveStatus(LeaveEntry.fromJson(back).status, takenBack: true), 'Taken back by the office');
+    expect(LeaveEntry.fromJson({...back, 'decided_at': null}).takenBack, isFalse, reason: 'withdrawn by the crew member');
   });
 
   test('trips: another bus or a cancelled trip is news; in Tamil when the app is in Tamil', () async {

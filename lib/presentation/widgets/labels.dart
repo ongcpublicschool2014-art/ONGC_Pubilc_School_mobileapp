@@ -115,10 +115,10 @@ extension CrewLabels on AppLocalizations {
         StaffLeaveType.other || null => leaveOther,
       };
 
-  String leaveStatus(StaffLeaveStatus? s) => switch (s) {
+  String leaveStatus(StaffLeaveStatus? s, {bool takenBack = false}) => switch (s) {
         StaffLeaveStatus.approved => stApproved,
         StaffLeaveStatus.rejected => stRejected,
-        StaffLeaveStatus.cancelled => stWithdrawn,
+        StaffLeaveStatus.cancelled => takenBack ? stTakenBack : stWithdrawn,
         _ => stApplied,
       };
 

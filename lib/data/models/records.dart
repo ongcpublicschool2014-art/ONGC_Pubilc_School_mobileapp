@@ -15,6 +15,10 @@ class LeaveEntry {
   final StaffLeaveStatus? status;
   final bool pending;
 
+  /// Cancelled by the office after approving it (Daily Trips' Staff Leave,
+  /// transport_40), not withdrawn by the crew member: the office decided it.
+  final bool takenBack;
+
   const LeaveEntry({
     this.id,
     this.uuid,
@@ -26,9 +30,11 @@ class LeaveEntry {
     this.decisionRemarks = '',
     this.status,
     this.pending = false,
+    this.takenBack = false,
   });
 
   factory LeaveEntry.fromJson(Map<String, dynamic> j) => LeaveEntry(
+        takenBack: j['status'] == 'CANCELLED' && j['decided_at'] != null,
         id: asInt(j['staff_leave_id']),
         uuid: _uuid(j['leave_uuid']),
         from: parseTime(j['from_date']),

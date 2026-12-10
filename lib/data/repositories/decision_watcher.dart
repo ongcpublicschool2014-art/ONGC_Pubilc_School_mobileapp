@@ -114,8 +114,12 @@ class DecisionWatcher {
     final k = '$key:$now';
     switch (kind) {
       case 'leave':
-        if (was != 'APPLIED' || (now != 'APPROVED' && now != 'REJECTED')) return null;
         final days = '${fmtDate(parseTime(j['from_date']))} – ${fmtDate(parseTime(j['to_date']))}';
+        // an approved leave the office took back (Daily Trips' Staff Leave)
+        if (was == 'APPROVED' && now == 'CANCELLED') {
+          return Notice(k, l.noticeLeaveTakenBack, days + _remarks(l, j['decision_remarks']));
+        }
+        if (was != 'APPLIED' || (now != 'APPROVED' && now != 'REJECTED')) return null;
         return Notice(k, now == 'APPROVED' ? l.noticeLeaveApproved : l.noticeLeaveRejected, days + _remarks(l, j['decision_remarks']));
       case 'fuel':
         if (was != 'PENDING' || now != 'REJECTED') return null;

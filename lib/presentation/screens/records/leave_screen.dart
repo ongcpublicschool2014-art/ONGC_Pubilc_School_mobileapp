@@ -81,7 +81,7 @@ class _LeaveCard extends ConsumerWidget {
             if (x.pending) const WaitingIcon(),
           ]),
           const SizedBox(height: 6),
-          StatusTag(l.leaveStatus(x.status), x.status?.code),
+          StatusTag(l.leaveStatus(x.status, takenBack: x.takenBack), x.status?.code),
           const SizedBox(height: 4),
           Text('${l.leaveKind(x.type)} · ${x.halfDay ? l.halfDay : l.leaveDays(x.days)}${x.reason.isEmpty ? '' : ' · ${x.reason}'}',
               style: AppFonts.body(size: 14.5, color: AppColors.ink2)),

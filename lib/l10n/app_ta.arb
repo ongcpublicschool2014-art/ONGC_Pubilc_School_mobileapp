@@ -465,5 +465,7 @@
   "updateDownloading": "பதிவிறக்குகிறது… {percent}%",
   "updateLater": "பிறகு",
   "updateNow": "இப்போது புதுப்பி",
-  "updateFailed": "புதுப்பிப்பை நிறுவ முடியவில்லை."
+  "updateFailed": "புதுப்பிப்பை நிறுவ முடியவில்லை.",
+  "stTakenBack": "அலுவலகம் திரும்பப் பெற்றது",
+  "noticeLeaveTakenBack": "அலுவலகம் விடுப்பைத் திரும்பப் பெற்றது"
 }
