@@ -184,7 +184,7 @@ class _BusScreenState extends ConsumerState<BusScreen> {
     final isLive = busOn && live.isLive(info.serverNow);
     final fit = points.length == 1
         ? null
-        : CameraFit.bounds(bounds: LatLngBounds.fromPoints(points), padding: const EdgeInsets.all(44), maxZoom: 16);
+        : CameraFit.bounds(bounds: LatLngBounds.fromPoints(points), padding: const EdgeInsets.fromLTRB(56, 60, 64, 48), maxZoom: 16);
     return Container(
       height: height,
       clipBehavior: Clip.antiAlias,
@@ -265,14 +265,20 @@ class _BusScreenState extends ConsumerState<BusScreen> {
 
   Widget _mapButton(String icon, String tip, VoidCallback onTap) => Tooltip(
         message: tip,
-        child: Material(
-          color: AppColors.card,
-          shape: const CircleBorder(side: BorderSide(color: AppUi.line)),
-          elevation: 2,
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: Padding(padding: const EdgeInsets.all(9), child: AppIcon(icon, size: 20, color: AppUi.navy, bold: true)),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(AppUi.controlRadius),
+              border: Border.all(color: AppUi.line),
+              boxShadow: const [BoxShadow(color: Color(0x1F17232B), blurRadius: 8, offset: Offset(0, 2))],
+            ),
+            child: AppIcon(icon, size: 20, color: AppUi.navy, bold: true),
           ),
         ),
       );
